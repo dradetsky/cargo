@@ -423,6 +423,31 @@ fn new_with_bad_edition() {
 }
 
 #[cargo_test]
+fn new_default_version() {
+    cargo_process("new foo").run();
+    let manifest = fs::read_to_string(paths::root().join("foo/Cargo.toml")).unwrap();
+    assert!(manifest.contains("version = \"0.1.0\""));
+}
+
+#[cargo_test]
+fn new_config_version() {
+    let root = paths::root();
+    fs::create_dir(&root.join(".cargo")).unwrap();
+    fs::write(
+        &root.join(".cargo/config.toml"),
+        r#"
+            [cargo-new]
+            version = "1.0.0"
+        "#,
+    )
+    .unwrap();
+
+    cargo_process("new foo").run();
+    let manifest = fs::read_to_string(paths::root().join("foo/Cargo.toml")).unwrap();
+    assert!(manifest.contains("version = \"1.0.0\""));
+}
+
+#[cargo_test]
 fn lockfile_constant_during_new() {
     cargo_process("new foo").run();
 
